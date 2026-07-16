@@ -1,0 +1,44 @@
+[project]
+name = "cs2-admin"
+version = "0.1.0"
+description = "Terminal UI for administering a Counter-Strike 2 dedicated server over RCON"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "textual>=8.0",  # developed and tested against 8.2.x; Label.content etc. are 8.x APIs
+    "keyring>=25",   # OS keychain for the remembered password; never a plaintext file
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+cs2-admin = "cs2_admin.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cs2_admin"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Holds real captured CS2 server output as a fixture; it must stay byte-accurate,
+# so wrapping the long lines would defeat the point of using real data.
+"tests/test_parsers.py" = ["E501"]
